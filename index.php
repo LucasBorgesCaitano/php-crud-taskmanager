@@ -15,13 +15,14 @@ $conn->set_charset("utf8mb4");
 if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST["new_task"])){
     $task_title = trim($_POST["new_task"]); //limpa o título da new_task e coloca em task_title
     $task_description = trim($_POST["description"]);
+    $task_priority = $_POST["priority"];
 
     if ($task_title === "") {
         header("Location: index.php");
         exit;
     }
 
-    $sql = "INSERT INTO tasks (title, description) VALUES ('$task_title', '$task_description')";
+    $sql = "INSERT INTO tasks (title, description, priority) VALUES ('$task_title', '$task_description', '$task_priority')";
 
     $conn->query($sql);
 
@@ -129,6 +130,12 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['delete_id'])){
                     <br>
                     <textarea name="description" placeholder="Task description..." rows="4" cols="40"></textarea>
                     <br>
+                    <select name="priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                    <br><br>
                     <button type="submit">Add</button>
                     <button type="button" onclick="window.location='index.php'">Cancel</button>
                 <?php endif; ?>
@@ -142,54 +149,67 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['delete_id'])){
             <h2>Tasks:</h2>
 
             <!--EDIT MODE-->
-            <?php if($editmode): ?>
+            <?php if ($editmode): ?>
                 <h3><strong>Edit Mode</strong></h3>
-                <!--Botão Done (sai do modo de edição)-->
-                <button onclick="window.location='index.php'" type="submit">Done</button>
+                <button onclick="window.location='index.php'" type="button">Done</button>
             <?php endif; ?>
 
-                
             <?php if (!empty($tasks)): ?>
-                <ul>
-                    <?php foreach ($tasks as $task): ?>
-                        <li>
-                            <?php if($editmode): ?>
-                                <!--botão delete-->
-                                <form action="index.php?edit_mode=" method="POST" style="display:inline;">
-                                    <input type="hidden" name="delete_id" value="<?php echo $task["id"]; ?>">  
-                                    <button type="submit">Delete</button>
-                                </form>
-                                
-                                <!--botão rename-->
-                                <?php if ($renameId == $task["id"]): ?>
-                                    <form action="index.php?edit_mode=1" method="POST" style="display:inline;">
-                                        <input type="hidden" name="rename_id" value="<?php echo $task["id"]; ?>">
-                                        <input type="text" name="new_title" value="<?php echo htmlspecialchars($task["title"]); ?>">
-                                        <button type="submit">Save</button>
-                                        <button type="button" onclick="window.location='index.php?edit_mode=1'">Cancel</button>
-                                    </form>
-                                <?php else: ?>
-                                    <form action="index.php" method="GET" style="display:inline;">
-                                        <input type="hidden" name="edit_mode" value="1">
-                                        <input type="hidden" name="rename" value="<?php echo $task["id"]; ?>">
-                                        <button type="submit">Rename</button>
-                                    </form>
-                                <?php endif; ?>
-                            <?php endif; ?>
-                            
-                            <span 
-                                title="Description: <?php echo htmlspecialchars($task['description']); ?> 
-                                Created: <?php echo $task['created_at']; ?>"
-                                >
-                                <?php echo htmlspecialchars($task['title']); ?>
-                            </span>
+                
+                <?php
+                $priorities = ['high', 'medium', 'low'];
+                ?>
 
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
+                <?php foreach ($priorities as $priority): ?>
+                    <h4><?php echo ucfirst($priority); ?> Priority</h4>
+                    <ul>
+                        <?php foreach ($tasks as $task): ?>
+                            <?php if ($task['priority'] == $priority): ?>
+                                <li>
+                                    <?php if ($editmode): ?>
+                                        
+                                        <!-- botão delete -->
+                                        <form action="index.php?edit_mode=1" method="POST" style="display:inline;">
+                                            <input type="hidden" name="delete_id" value="<?php echo $task['id']; ?>">
+                                            <button type="submit">Delete</button>
+                                        </form>
+
+                                        <!-- botão rename -->
+                                        <?php if ($renameId == $task['id']): ?>
+                                            <form action="index.php?edit_mode=1" method="POST" style="display:inline;">
+                                                <input type="hidden" name="rename_id" value="<?php echo $task['id']; ?>">
+                                                <input type="text" name="new_title" value="<?php echo htmlspecialchars($task['title']); ?>">
+                                                <button type="submit">Save</button>
+                                                <button type="button" onclick="window.location='index.php?edit_mode=1'">Cancel</button>
+                                            </form>
+                                        <?php else: ?>
+                                            <form action="index.php" method="GET" style="display:inline;">
+                                                <input type="hidden" name="edit_mode" value="1">
+                                                <input type="hidden" name="rename" value="<?php echo $task['id']; ?>">
+                                                <button type="submit">Rename</button>
+                                            </form>
+                                        <?php endif; ?>
+
+                                    <?php endif; ?>
+
+                                    <?php
+                                    $tooltip =
+                                        "Description: " . htmlspecialchars($task['description']) . "\n\n" .
+                                        "Priority: " . htmlspecialchars($task['priority']) . "\n" .
+                                        "Created: " . htmlspecialchars($task['created_at']);
+                                    ?>
+
+                                    <span title="<?php echo $tooltip; ?>">
+                                        <?php echo htmlspecialchars($task['title']); ?>
+                                    </span>
+                                </li>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endforeach; ?>
 
             <?php else: ?>
-                <p>Não há tarefas.</p>
+                <p>Empty.</p>
             <?php endif; ?>
         </section>
 
