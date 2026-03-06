@@ -14,12 +14,15 @@ $conn->set_charset("utf8mb4");
 //if verifica se o server recebeu um request no method post e se é da caixa de texto "new_task"
 if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST["new_task"])){
     $task_title = trim($_POST["new_task"]); //limpa o título da new_task e coloca em task_title
-    
+    $task_description = trim($_POST["description"]);
+
     if ($task_title === "") {
         header("Location: index.php");
         exit;
     }
-    $sql = "INSERT INTO tasks (title) VALUES ('$task_title')";
+
+    $sql = "INSERT INTO tasks (title, description) VALUES ('$task_title', '$task_description')";
+
     $conn->query($sql);
 
     header("Location: index.php");
@@ -121,7 +124,11 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['delete_id'])){
             <!--New task-->
             <form action="index.php" method="POST">
                 <?php if(isset($_GET["create"])): ?>
+                    <br>
                     <input type="text" name="new_task" required autocomplete="off"  placeholder="New task:" >
+                    <br>
+                    <textarea name="description" placeholder="Task description..." rows="4" cols="40"></textarea>
+                    <br>
                     <button type="submit">Add</button>
                     <button type="button" onclick="window.location='index.php'">Cancel</button>
                 <?php endif; ?>
@@ -169,8 +176,14 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['delete_id'])){
                                     </form>
                                 <?php endif; ?>
                             <?php endif; ?>
+                            
+                            <span 
+                                title="Description: <?php echo htmlspecialchars($task['description']); ?> 
+                                Created: <?php echo $task['created_at']; ?>"
+                                >
+                                <?php echo htmlspecialchars($task['title']); ?>
+                            </span>
 
-                            <?php echo htmlspecialchars($task['title']); ?>
                         </li>
                     <?php endforeach; ?>
                 </ul>
