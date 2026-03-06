@@ -2,10 +2,10 @@
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 // Banco de dados
-$host = "localhost";
-$user = "crud_todolist_user";
-$pass = "tsk123";
-$databank = "crud_todolist_db";
+$host = getenv("DB_HOST");
+$user = getenv("DB_USER");
+$pass = getenv("DB_PASS");
+$db   = getenv("DB_NAME");
 
 $conn = new mysqli($host, $user, $pass, $databank);
 $conn->set_charset("utf8mb4");
