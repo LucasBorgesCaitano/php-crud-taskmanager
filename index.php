@@ -101,12 +101,12 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['delete_id'])){
     <h1>Todo List</h1>
     <!--forms do botão "New"-->
     <form action="index.php" method="GET">
-        <button type="submit" name="create"> New </button>
+        <button type="submit" name="create"> + Add Task </button>
     </form>
 
     <!--forms do botão "Edit"-->
     <form action="index.php" method="GET">
-        <button type="submit" name="edit_mode"> Edit </button>
+        <button type="submit" name="edit_mode"> Edit Mode </button>
     </form>
 
     <!--forms do New task-->
@@ -129,7 +129,13 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['delete_id'])){
         <!--EDIT MODE-->
         <?php if($editmode): ?>
             <h3><STRONG>EDIT MODE</STRONG></h3>
+            <form>
+                <!--Botão Done (sai do modo de edição)-->
+                <button onclick="window.location='index.php?edit_mode=1'" type="submit">Done</button>
+            </form>
         <?php endif; ?>
+
+        
 
         <ul>
             <?php foreach ($tasks as $task): ?>
@@ -139,21 +145,22 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['delete_id'])){
                     <!--botão delete-->
                     <form action="index.php?edit_mode=" method="POST" style="display:inline;">
                         <input type="hidden" name="delete_id" value="<?php echo $task["id"]; ?>">  
-                        <button type="submit">delete</button>
+                        <button type="submit">Delete</button>
                     </form>
-
+                    
+                    <!--botão rename-->
                     <?php if ($renameId == $task["id"]): ?>
                         <form action="index.php?edit_mode=1" method="POST" style="display:inline;">
                             <input type="hidden" name="rename_id" value="<?php echo $task["id"]; ?>">
                             <input type="text" name="new_title" value="<?php echo htmlspecialchars($task["title"]); ?>">
-                            <button type="submit">save</button>
-                            <button type="button" onclick="window.location='index.php?edit_mode=1'">cancel</button>
+                            <button type="submit">Save</button>
+                            <button type="button" onclick="window.location='index.php?edit_mode=1'">Cancel</button>
                         </form>
                     <?php else: ?>
                         <form action="index.php" method="GET" style="display:inline;">
                             <input type="hidden" name="edit_mode" value="1">
                             <input type="hidden" name="rename" value="<?php echo $task["id"]; ?>">
-                            <button type="submit">rename</button>
+                            <button type="submit">Rename</button>
                         </form>
                     <?php endif; ?>
                 <?php endif; ?>
