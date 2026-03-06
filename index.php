@@ -54,8 +54,8 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['new_title']) && isset(
     $new_title = trim($_POST['new_title']);
     $new_title = $conn->real_escape_string($new_title);
 
-    if ($task_title === "") {
-        header("Location: index.php?edit_mode=");
+    if ($new_title === "") {
+        header("Location: index.php?edit_mode=1");
         exit;
     }
 
@@ -68,7 +68,19 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['new_title']) && isset(
     exit;
 }
 
-//botão pra editar config
+//marca check
+if($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["complete_id"])){
+
+    $id = intval($_POST["complete_id"]);
+
+    $sql = "UPDATE tasks SET completed = 1 WHERE id = $id";
+    $conn->query($sql);
+
+    header("Location: index.php");
+    exit;
+}
+
+//botão pra editar
 $renameId = null;
 if (isset($_GET["rename"])) {
     $renameId = intval($_GET["rename"]);
@@ -156,15 +168,13 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['delete_id'])){
 
             <?php if (!empty($tasks)): ?>
                 
-                <?php
-                $priorities = ['high', 'medium', 'low'];
-                ?>
+                <?php $priorities = ['high', 'medium', 'low']; ?>
 
                 <?php foreach ($priorities as $priority): ?>
                     <h4><?php echo ucfirst($priority); ?> Priority</h4>
                     <ul>
                         <?php foreach ($tasks as $task): ?>
-                            <?php if ($task['priority'] == $priority): ?>
+                            <?php if ($task['priority'] == $priority && $task['completed'] == '0'): ?>
                                 <li>
                                     <?php if ($editmode): ?>
                                         
@@ -202,11 +212,52 @@ if($_SERVER['REQUEST_METHOD'] === "POST" && isset($_POST['delete_id'])){
                                     <span title="<?php echo $tooltip; ?>">
                                         <?php echo htmlspecialchars($task['title']); ?>
                                     </span>
+
+                                    <!-- botão completar -->
+                                    <form action="index.php" method="POST" style="display:inline;">
+                                        <input type="hidden" name="complete_id" value="<?php echo $task['id']; ?>">
+                                        <button type="submit">✔</button>
+                                    </form>
                                 </li>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </ul>
                 <?php endforeach; ?>
+
+                <!-- COMPLETED -->
+                <h3>Completed</h3>
+                <ul>
+                    <?php $hasCompleted = false; ?>
+
+                    <?php foreach ($tasks as $task): ?>
+                        <?php if ($task['completed'] == '1'): ?>
+                            <?php $hasCompleted = true; ?>
+                            <li>
+                                <?php
+                                $tooltip =
+                                    "Description: " . htmlspecialchars($task['description']) . "\n\n" .
+                                    "Priority: " . htmlspecialchars($task['priority']) . "\n" .
+                                    "Created: " . htmlspecialchars($task['created_at']);
+                                ?>
+
+                                <span title="<?php echo $tooltip; ?>">
+                                    <?php echo htmlspecialchars($task['title']); ?>
+                                </span>
+
+                                <?php if ($editmode): ?>
+                                    <form action="index.php?edit_mode=1" method="POST" style="display:inline;">
+                                        <input type="hidden" name="delete_id" value="<?php echo $task['id']; ?>">
+                                        <button type="submit">Delete</button>
+                                    </form>
+                                <?php endif; ?>
+                            </li>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+
+                    <?php if (!$hasCompleted): ?>
+                        <p>No completed tasks yet.</p>
+                    <?php endif; ?>
+                </ul>
 
             <?php else: ?>
                 <p>Empty.</p>
